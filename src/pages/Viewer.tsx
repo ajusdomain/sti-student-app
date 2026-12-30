@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useStudent } from '@/context/StudentContext';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, CheckCircle2, ExternalLink, Loader2 } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, ExternalLink, Loader2, Music } from 'lucide-react';
 import { Section } from '@/types/student';
 import { toast } from 'sonner';
 
@@ -88,6 +88,15 @@ const foundSection = chapter?.sections.find(
     }
   };
 
+  const isAudio = section?.type === 'audio' || section?.type === 'mp3';
+
+  const getAudioUrl = (url: string): string => {
+    const fileMatch = url.match(/drive\.google\.com\/file\/d\/([^/?#]+)/);
+    const idMatch = url.match(/drive\.google\.com\/.*[?&]id=([\w-]+)/);
+    const driveId = fileMatch?.[1] ?? idMatch?.[1];
+    return driveId ? `https://drive.google.com/uc?id=${driveId}&export=download` : url;
+  };
+
   const getSlidesEmbedUrl = (url: string): string => {
     const slideId = extractSlideId(url);
     return `https://docs.google.com/presentation/d/${slideId}/embed?start=false&loop=false&delayms=3000`;
@@ -121,7 +130,7 @@ const foundSection = chapter?.sections.find(
               {section.name}
             </h1>
 
-            {section.type === 'pdf' && (
+            {(section.type === 'pdf' || isAudio) && (
               <Button
                 variant="ghost"
                 size="sm"
@@ -170,6 +179,19 @@ const foundSection = chapter?.sections.find(
               title={section.name}
               className="w-full h-full min-h-[400px] md:min-h-[600px]"
             />
+          ) : isAudio ? (
+            <div className="w-full h-full min-h-[400px] md:min-h-[600px] flex flex-col items-center justify-center gap-6 p-6">
+              <div className="w-20 h-20 rounded-full bg-slate-800 flex items-center justify-center">
+                <Music className="w-10 h-10 text-slate-300" />
+              </div>
+              <p className="text-slate-300 text-sm text-center">{section.name}</p>
+              <audio
+                controls
+                src={getAudioUrl(section.url)}
+                className="w-full max-w-lg"
+                preload="metadata"
+              />
+            </div>
           ) : (
             <div className="w-full h-full min-h-[400px] md:min-h-[600px] flex items-center justify-center text-slate-400">
               Unsupported content type: {section.type}

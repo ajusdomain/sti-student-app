@@ -1,6 +1,6 @@
 export interface Section {
   name: string;
-  type: 'youtube' | 'pdf' | 'slides';
+  type: 'youtube' | 'pdf' | 'slides' | 'audio' | 'mp3';
   url: string;
 }
 

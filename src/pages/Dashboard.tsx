@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
-import { LogOut, BookOpen, Video, FileText, Presentation, ChevronRight } from 'lucide-react';
+import { LogOut, BookOpen, Video, FileText, Presentation, Music, ChevronRight } from 'lucide-react';
 import { Chapter, Section } from '@/types/student';
 
 const Dashboard = () => {
@@ -193,6 +193,8 @@ const Dashboard = () => {
                     <Video className="w-4 h-4 mr-2 text-red-600" />
                   ) : sec.type === 'slides' ? (
                     <Presentation className="w-4 h-4 mr-2 text-amber-600" />
+                  ) : sec.type === 'audio' || sec.type === 'mp3' ? (
+                    <Music className="w-4 h-4 mr-2 text-purple-600" />
                   ) : (
                     <FileText className="w-4 h-4 mr-2 text-blue-600" />
                   )}
