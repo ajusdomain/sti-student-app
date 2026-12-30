@@ -4,6 +4,7 @@ import { useStudent } from '@/context/StudentContext';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, CheckCircle2, ExternalLink, Loader2, Music } from 'lucide-react';
 import { Section } from '@/types/student';
+import { formatContentLabel } from '@/lib/utils';
 import { toast } from 'sonner';
 
 const Viewer = () => {
@@ -127,7 +128,7 @@ const foundSection = chapter?.sections.find(
             </Button>
 
             <h1 className="text-sm md:text-base font-semibold text-white truncate flex-1 text-center">
-              {section.name}
+              {formatContentLabel(section.name)}
             </h1>
 
             {(section.type === 'pdf' || isAudio) && (
@@ -162,7 +163,7 @@ const foundSection = chapter?.sections.find(
           {section.type === 'youtube' ? (
             <iframe
               src={getYouTubeEmbedUrl(section.url)}
-              title={section.name}
+              title={formatContentLabel(section.name)}
               className="w-full h-full min-h-[400px] md:min-h-[600px]"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
               allowFullScreen
@@ -170,13 +171,13 @@ const foundSection = chapter?.sections.find(
           ) : section.type === 'slides' ? (
             <iframe
               src={getSlidesEmbedUrl(section.url)}
-              title={section.name}
+              title={formatContentLabel(section.name)}
               className="w-full h-full min-h-[400px] md:min-h-[600px]"
             />
           ) : section.type === 'pdf' ? (
             <iframe
               src={getPdfViewerUrl(section.url)}
-              title={section.name}
+              title={formatContentLabel(section.name)}
               className="w-full h-full min-h-[400px] md:min-h-[600px]"
             />
           ) : isAudio ? (
@@ -184,7 +185,7 @@ const foundSection = chapter?.sections.find(
               <div className="w-20 h-20 rounded-full bg-slate-800 flex items-center justify-center">
                 <Music className="w-10 h-10 text-slate-300" />
               </div>
-              <p className="text-slate-300 text-sm text-center">{section.name}</p>
+              <p className="text-slate-300 text-sm text-center">{formatContentLabel(section.name)}</p>
               <audio
                 controls
                 src={getAudioUrl(section.url)}

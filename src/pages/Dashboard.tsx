@@ -7,6 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Badge } from '@/components/ui/badge';
 import { LogOut, BookOpen, Video, FileText, Presentation, Music, ChevronRight } from 'lucide-react';
 import { Chapter, Section } from '@/types/student';
+import { formatContentLabel } from '@/lib/utils';
 
 const Dashboard = () => {
   const { profile, data, selection, updateSelection, logout } = useStudent();
@@ -77,15 +78,15 @@ const Dashboard = () => {
         {/* Filters */}
         <Card className="shadow-lg border-2">
           <CardHeader>
-            <CardTitle>Select Your Course</CardTitle>
+            <CardTitle>Select Your Content</CardTitle>
             <CardDescription>
-              Choose module, class, and subject to view chapters
+              Choose language, subject, and grade to view exams
             </CardDescription>
           </CardHeader>
           <CardContent className="grid gap-4 md:grid-cols-3">
             {/* Module */}
             <div>
-              <label className="text-sm font-medium">Module</label>
+              <label className="text-sm font-medium">Language</label>
               <Select
                 value={selection.module}
                 onValueChange={(v) =>
@@ -93,7 +94,7 @@ const Dashboard = () => {
                 }
               >
                 <SelectTrigger>
-                  <SelectValue placeholder="Select module" />
+                  <SelectValue placeholder="Select language" />
                 </SelectTrigger>
                 <SelectContent>
                   {data.modules.map((m) => (
@@ -107,7 +108,7 @@ const Dashboard = () => {
 
             {/* Class */}
             <div>
-              <label className="text-sm font-medium">Class</label>
+              <label className="text-sm font-medium">Subject</label>
               <Select
                 value={selection.class}
                 disabled={!selection.module}
@@ -116,7 +117,7 @@ const Dashboard = () => {
                 }
               >
                 <SelectTrigger>
-                  <SelectValue placeholder="Select class" />
+                  <SelectValue placeholder="Select subject" />
                 </SelectTrigger>
                 <SelectContent>
                   {data.classes.map((c) => (
@@ -130,7 +131,7 @@ const Dashboard = () => {
 
             {/* Subject */}
             <div>
-              <label className="text-sm font-medium">Subject</label>
+              <label className="text-sm font-medium">Grade</label>
               <Select
                 value={selection.subject}
                 disabled={!selection.class}
@@ -139,7 +140,7 @@ const Dashboard = () => {
                 }
               >
                 <SelectTrigger>
-                  <SelectValue placeholder="Select subject" />
+                  <SelectValue placeholder="Select grade" />
                 </SelectTrigger>
                 <SelectContent>
                   {data.subjects.map((s) => (
@@ -157,7 +158,7 @@ const Dashboard = () => {
         {filteredChapters.length > 0 && (
           <Card className="shadow-lg border-2">
             <CardHeader>
-              <CardTitle>Chapters</CardTitle>
+              <CardTitle>Exams</CardTitle>
             </CardHeader>
             <CardContent className="grid gap-3 sm:grid-cols-2">
               {filteredChapters.map((ch) => (
@@ -198,7 +199,7 @@ const Dashboard = () => {
                   ) : (
                     <FileText className="w-4 h-4 mr-2 text-blue-600" />
                   )}
-                  {sec.name}
+                  {formatContentLabel(sec.name)}
                 </Button>
               ))}
             </CardContent>
