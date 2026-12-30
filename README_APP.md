@@ -1,4 +1,4 @@
-# Ajus Student App
+# STI Student App
 
 A mobile-first Progressive Web App (PWA) for students to access their learning materials including YouTube videos and PDF documents.
 

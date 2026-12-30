@@ -21,9 +21,9 @@ interface StudentProviderProps {
 }
 
 const STORAGE_KEYS = {
-  PROFILE: 'ajus_student_profile',
-  DATA: 'ajus_student_data',
-  SELECTION: 'ajus_student_selection',
+  PROFILE: 'sti_student_profile',
+  DATA: 'sti_student_data',
+  SELECTION: 'sti_student_selection',
 };
 
 export const StudentProvider: React.FC<StudentProviderProps> = ({ children }) => {

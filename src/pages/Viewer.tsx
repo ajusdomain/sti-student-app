@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useStudent } from '@/context/StudentContext';
 import { Button } from '@/components/ui/button';
-import { logEvent } from '@/lib/api';
 import { ArrowLeft, CheckCircle2, ExternalLink, Loader2 } from 'lucide-react';
 import { Section } from '@/types/student';
 import { toast } from 'sonner';
@@ -48,19 +47,7 @@ const foundSection = chapter?.sections.find(
     setLoading(false);
   }, [profile, data, selection, navigate]);
 
-  const handleMarkDone = async () => {
-    if (profile) {
-      await logEvent({
-        studentId: profile.id,
-        event: 'FINISH_SECTION',
-        module: selection.module,
-        class: selection.class,
-        subject: selection.subject,
-        chapter: selection.chapter,
-        section: selection.section,
-      });
-    }
-
+  const handleMarkDone = () => {
     toast.success('Section marked as complete!');
     navigate('/dashboard');
   };

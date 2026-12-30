@@ -1,2 +1,1 @@
 export const GOOGLE_DATA_API = import.meta.env.VITE_GOOGLE_DATA_API || "PASTE_YOUR_DATA_WEBAPP_URL_HERE";
-export const GOOGLE_LOG_API = import.meta.env.VITE_GOOGLE_LOG_API || "PASTE_YOUR_LOG_WEBAPP_URL_HERE";

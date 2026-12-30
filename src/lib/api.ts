@@ -1,19 +1,6 @@
 import axios from 'axios';
-import { GOOGLE_DATA_API, GOOGLE_LOG_API } from './config';
+import { GOOGLE_DATA_API } from './config';
 import { StudentData } from '@/types/student';
-
-console.log("DATA API =", import.meta.env.VITE_GOOGLE_DATA_API);
-console.log("LOG API =", import.meta.env.VITE_GOOGLE_LOG_API);
-
-export interface LogEventPayload {
-  studentId: string;
-  event: string;
-  module?: string;
-  class?: string;
-  subject?: string;
-  chapter?: string;
-  section?: string;
-}
 
 export const fetchStudentData = async (
   studentId: string,
@@ -34,13 +21,5 @@ export const fetchStudentData = async (
     throw new Error(
       error?.message || 'Failed to fetch student data. Please try again.'
     );
-  }
-};
-
-export const logEvent = async (payload: LogEventPayload): Promise<void> => {
-  try {
-    await axios.post(GOOGLE_LOG_API, payload);
-  } catch (error) {
-    console.error('Error logging event:', error);
   }
 };

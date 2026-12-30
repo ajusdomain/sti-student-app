@@ -17,8 +17,8 @@ export default defineConfig(({ mode }) => ({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.ico'],
       manifest: {
-        name: 'Ajus Student App',
-        short_name: 'Ajus Student',
+        name: 'STI Student App',
+        short_name: 'STI Student',
         description: 'Access your learning materials anytime, anywhere',
         theme_color: '#2E9B9B',
         background_color: '#F8FBFC',

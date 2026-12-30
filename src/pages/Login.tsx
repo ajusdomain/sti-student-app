@@ -5,7 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useStudent } from '@/context/StudentContext';
-import { fetchStudentData, logEvent } from '@/lib/api';
+import { fetchStudentData } from '@/lib/api';
 import { toast } from 'sonner';
 import { Loader2, BookOpen } from 'lucide-react';
 
@@ -50,11 +50,6 @@ try {
   setProfile(profile);
   setData(response);
 
-  await logEvent({
-    studentId: profile.id,
-    event: 'LOGIN',
-  });
-
   toast.success('Login successful!');
   navigate('/dashboard');
 
@@ -73,7 +68,7 @@ try {
           <div className="inline-flex items-center justify-center w-16 h-16 bg-primary rounded-2xl mb-4 shadow-lg">
             <BookOpen className="w-8 h-8 text-primary-foreground" />
           </div>
-          <h1 className="text-4xl font-bold text-foreground mb-2">Ajus Student App</h1>
+          <h1 className="text-4xl font-bold text-foreground mb-2">STI Student App</h1>
           <p className="text-muted-foreground">Access your learning materials</p>
         </div>
 
