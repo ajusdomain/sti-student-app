@@ -3,14 +3,14 @@ import { useNavigate } from 'react-router-dom';
 import { useStudent } from '@/context/StudentContext';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, CheckCircle2, ExternalLink, Loader2, Music } from 'lucide-react';
-import { Section } from '@/types/student';
+import { ContentItem } from '@/types/student';
 import { formatContentLabel } from '@/lib/utils';
 import { toast } from 'sonner';
 
 const Viewer = () => {
   const { profile, data, selection, updateSelection } = useStudent();
   const navigate = useNavigate();
-  const [section, setSection] = useState<Section | null>(null);
+  const [item, setItem] = useState<ContentItem | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -19,42 +19,30 @@ const Viewer = () => {
       return;
     }
 
-    if (!selection.section) {
+    if (!selection.itemId) {
       navigate('/dashboard');
       return;
     }
 
-    // Find the selected chapter (FLAT model)
-const chapter = data.chapters.find(
-  (ch) =>
-    ch.module === selection.module &&
-    ch.class === selection.class &&
-    ch.subject === selection.subject &&
-    ch.chapter === selection.chapter
-);
+    const found = data.items.find((i) => i.id === selection.itemId);
 
-// Find the selected section by NAME
-const foundSection = chapter?.sections.find(
-  (s) => s.name === selection.section
-);
-
-    if (!foundSection) {
-      toast.error('Section not found');
+    if (!found) {
+      toast.error('Content not found');
       navigate('/dashboard');
       return;
     }
 
-    setSection(foundSection);
+    setItem(found);
     setLoading(false);
   }, [profile, data, selection, navigate]);
 
   const handleMarkDone = () => {
-    toast.success('Section marked as complete!');
+    toast.success('Content marked as complete!');
     navigate('/dashboard');
   };
 
   const handleBack = () => {
-    updateSelection({ section: '' });
+    updateSelection({ itemId: '' });
     navigate('/dashboard');
   };
 
@@ -80,6 +68,13 @@ const foundSection = chapter?.sections.find(
     return `https://drive.google.com/viewerng/viewer?embedded=true&url=${encodeURIComponent(pdfUrl)}`;
   };
 
+  const getAudioUrl = (url: string): string => {
+    const fileMatch = url.match(/drive\.google\.com\/file\/d\/([^/?#]+)/);
+    const idMatch = url.match(/drive\.google\.com\/.*[?&]id=([\w-]+)/);
+    const driveId = fileMatch?.[1] ?? idMatch?.[1];
+    return driveId ? `https://drive.google.com/uc?id=${driveId}&export=download` : url;
+  };
+
   const extractSlideId = (url: string): string => {
     try {
       const match = url.match(/presentation\/d\/([^\/]+)/);
@@ -89,21 +84,14 @@ const foundSection = chapter?.sections.find(
     }
   };
 
-  const isAudio = section?.type === 'audio' || section?.type === 'mp3';
-
-  const getAudioUrl = (url: string): string => {
-    const fileMatch = url.match(/drive\.google\.com\/file\/d\/([^/?#]+)/);
-    const idMatch = url.match(/drive\.google\.com\/.*[?&]id=([\w-]+)/);
-    const driveId = fileMatch?.[1] ?? idMatch?.[1];
-    return driveId ? `https://drive.google.com/uc?id=${driveId}&export=download` : url;
-  };
-
   const getSlidesEmbedUrl = (url: string): string => {
     const slideId = extractSlideId(url);
     return `https://docs.google.com/presentation/d/${slideId}/embed?start=false&loop=false&delayms=3000`;
   };
 
-  if (loading || !section) {
+  const isAudio = item?.type === 'audio' || item?.type === 'mp3';
+
+  if (loading || !item) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <Loader2 className="w-8 h-8 animate-spin text-primary" />
@@ -128,14 +116,14 @@ const foundSection = chapter?.sections.find(
             </Button>
 
             <h1 className="text-sm md:text-base font-semibold text-white truncate flex-1 text-center">
-              {formatContentLabel(section.name)}
+              {formatContentLabel(item.year)} — {item.exam}
             </h1>
 
-            {(section.type === 'pdf' || isAudio) && (
+            {(item.type === 'pdf' || isAudio) && (
               <Button
                 variant="ghost"
                 size="sm"
-                onClick={() => window.open(section.url, '_blank', 'noopener,noreferrer')}
+                onClick={() => window.open(item.url, '_blank', 'noopener,noreferrer')}
                 className="text-slate-200 hover:text-white hover:bg-slate-800"
               >
                 <ExternalLink className="w-4 h-4 sm:mr-2" />
@@ -160,24 +148,24 @@ const foundSection = chapter?.sections.find(
       {/* Content */}
       <div className="flex-1 container mx-auto p-4">
         <div className="w-full h-full bg-slate-900 rounded-lg overflow-hidden shadow-2xl border border-slate-800">
-          {section.type === 'youtube' ? (
+          {item.type === 'youtube' ? (
             <iframe
-              src={getYouTubeEmbedUrl(section.url)}
-              title={formatContentLabel(section.name)}
+              src={getYouTubeEmbedUrl(item.url)}
+              title={formatContentLabel(item.year)}
               className="w-full h-full min-h-[400px] md:min-h-[600px]"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
               allowFullScreen
             />
-          ) : section.type === 'slides' ? (
+          ) : item.type === 'slides' ? (
             <iframe
-              src={getSlidesEmbedUrl(section.url)}
-              title={formatContentLabel(section.name)}
+              src={getSlidesEmbedUrl(item.url)}
+              title={formatContentLabel(item.year)}
               className="w-full h-full min-h-[400px] md:min-h-[600px]"
             />
-          ) : section.type === 'pdf' ? (
+          ) : item.type === 'pdf' ? (
             <iframe
-              src={getPdfViewerUrl(section.url)}
-              title={formatContentLabel(section.name)}
+              src={getPdfViewerUrl(item.url)}
+              title={formatContentLabel(item.year)}
               className="w-full h-full min-h-[400px] md:min-h-[600px]"
             />
           ) : isAudio ? (
@@ -185,17 +173,19 @@ const foundSection = chapter?.sections.find(
               <div className="w-20 h-20 rounded-full bg-slate-800 flex items-center justify-center">
                 <Music className="w-10 h-10 text-slate-300" />
               </div>
-              <p className="text-slate-300 text-sm text-center">{formatContentLabel(section.name)}</p>
+              <p className="text-slate-300 text-sm text-center">
+                {formatContentLabel(item.year)} — {item.exam}
+              </p>
               <audio
                 controls
-                src={getAudioUrl(section.url)}
+                src={getAudioUrl(item.url)}
                 className="w-full max-w-lg"
                 preload="metadata"
               />
             </div>
           ) : (
             <div className="w-full h-full min-h-[400px] md:min-h-[600px] flex items-center justify-center text-slate-400">
-              Unsupported content type: {section.type}
+              Unsupported content type: {item.type}
             </div>
           )}
         </div>

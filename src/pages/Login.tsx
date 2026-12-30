@@ -36,7 +36,7 @@ try {
   console.log("LOGIN API RESPONSE =", response);
 
   // Correct validation
-  if (!response.chapters || response.chapters.length === 0) {
+  if (!response.items || response.items.length === 0) {
     toast.error('No data received from server');
     return;
   }

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useStudent } from '@/context/StudentContext';
 import { Button } from '@/components/ui/button';
@@ -6,12 +6,15 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 import { LogOut, BookOpen, Video, FileText, Presentation, Music, ChevronRight } from 'lucide-react';
-import { Chapter, Section } from '@/types/student';
+import { ContentItem } from '@/types/student';
 import { formatContentLabel } from '@/lib/utils';
+
+const unique = (values: string[]) => [...new Set(values.filter(Boolean))];
 
 const Dashboard = () => {
   const { profile, data, selection, updateSelection, logout } = useStudent();
   const navigate = useNavigate();
+  const exam = selection.exam;
 
   useEffect(() => {
     if (!profile || !data) {
@@ -19,18 +22,46 @@ const Dashboard = () => {
     }
   }, [profile, data, navigate]);
 
-  const filteredChapters = useMemo(() => {
-    if (!data) return [];
-    return data.chapters.filter(
-      (ch) =>
-        ch.module === selection.module &&
-        ch.class === selection.class &&
-        ch.subject === selection.subject
-    );
-  }, [data, selection]);
+  const items = useMemo(() => data?.items ?? [], [data]);
 
-  const selectedChapter = filteredChapters.find(
-    (ch) => ch.chapter === selection.chapter
+  const languages = useMemo(() => unique(items.map((i) => i.language)), [items]);
+  const subjects = useMemo(
+    () => unique(items.filter((i) => i.language === selection.language).map((i) => i.subject)),
+    [items, selection.language]
+  );
+  const grades = useMemo(
+    () =>
+      unique(
+        items
+          .filter((i) => i.language === selection.language && i.subject === selection.subject)
+          .map((i) => i.grade)
+      ),
+    [items, selection.language, selection.subject]
+  );
+  const exams = useMemo(
+    () =>
+      unique(
+        items
+          .filter(
+            (i) =>
+              i.language === selection.language &&
+              i.subject === selection.subject &&
+              i.grade === selection.grade
+          )
+          .map((i) => i.exam)
+      ),
+    [items, selection.language, selection.subject, selection.grade]
+  );
+  const examItems = useMemo(
+    () =>
+      items.filter(
+        (i) =>
+          i.language === selection.language &&
+          i.subject === selection.subject &&
+          i.grade === selection.grade &&
+          i.exam === exam
+      ),
+    [items, selection, exam]
   );
 
   const handleLogout = () => {
@@ -38,12 +69,8 @@ const Dashboard = () => {
     navigate('/');
   };
 
-  const handleChapterClick = (chapterName: string) => {
-    updateSelection({ chapter: chapterName, section: '' });
-  };
-
-  const handleSectionClick = (section: Section) => {
-    updateSelection({ section: section.name });
+  const handleItemClick = (item: ContentItem) => {
+    updateSelection({ itemId: item.id });
     navigate('/viewer');
   };
 
@@ -84,20 +111,20 @@ const Dashboard = () => {
             </CardDescription>
           </CardHeader>
           <CardContent className="grid gap-4 md:grid-cols-3">
-            {/* Module */}
+            {/* Language */}
             <div>
               <label className="text-sm font-medium">Language</label>
               <Select
-                value={selection.module}
+                value={selection.language}
                 onValueChange={(v) =>
-                  updateSelection({ module: v, class: '', subject: '', chapter: '', section: '' })
+                  updateSelection({ language: v, subject: '', grade: '', exam: '', itemId: '' })
                 }
               >
                 <SelectTrigger>
                   <SelectValue placeholder="Select language" />
                 </SelectTrigger>
                 <SelectContent>
-                  {data.modules.map((m) => (
+                  {languages.map((m) => (
                     <SelectItem key={m} value={m}>
                       {m}
                     </SelectItem>
@@ -106,21 +133,21 @@ const Dashboard = () => {
               </Select>
             </div>
 
-            {/* Class */}
+            {/* Subject */}
             <div>
               <label className="text-sm font-medium">Subject</label>
               <Select
-                value={selection.class}
-                disabled={!selection.module}
+                value={selection.subject}
+                disabled={!selection.language}
                 onValueChange={(v) =>
-                  updateSelection({ class: v, subject: '', chapter: '', section: '' })
+                  updateSelection({ subject: v, grade: '', exam: '', itemId: '' })
                 }
               >
                 <SelectTrigger>
                   <SelectValue placeholder="Select subject" />
                 </SelectTrigger>
                 <SelectContent>
-                  {data.classes.map((c) => (
+                  {subjects.map((c) => (
                     <SelectItem key={c} value={c}>
                       {c}
                     </SelectItem>
@@ -129,21 +156,21 @@ const Dashboard = () => {
               </Select>
             </div>
 
-            {/* Subject */}
+            {/* Grade */}
             <div>
               <label className="text-sm font-medium">Grade</label>
               <Select
-                value={selection.subject}
-                disabled={!selection.class}
+                value={selection.grade}
+                disabled={!selection.subject}
                 onValueChange={(v) =>
-                  updateSelection({ subject: v, chapter: '', section: '' })
+                  updateSelection({ grade: v, exam: '', itemId: '' })
                 }
               >
                 <SelectTrigger>
                   <SelectValue placeholder="Select grade" />
                 </SelectTrigger>
                 <SelectContent>
-                  {data.subjects.map((s) => (
+                  {grades.map((s) => (
                     <SelectItem key={s} value={s}>
                       {s}
                     </SelectItem>
@@ -154,52 +181,64 @@ const Dashboard = () => {
           </CardContent>
         </Card>
 
-        {/* Chapters */}
-        {filteredChapters.length > 0 && (
+        {/* Exams */}
+        {exams.length > 0 && (
           <Card className="shadow-lg border-2">
             <CardHeader>
               <CardTitle>Exams</CardTitle>
             </CardHeader>
             <CardContent className="grid gap-3 sm:grid-cols-2">
-              {filteredChapters.map((ch) => (
+              {exams.map((e) => (
                 <Button
-                  key={ch.chapter}
-                  variant={selection.chapter === ch.chapter ? 'default' : 'outline'}
-                  onClick={() => handleChapterClick(ch.chapter)}
+                  key={e}
+                  variant={exam === e ? 'default' : 'outline'}
+                  onClick={() => updateSelection({ exam: e, itemId: '' })}
                   className="justify-between"
                 >
-                  {ch.chapter}
-                  <Badge variant="secondary">{ch.sections.length}</Badge>
+                  {e}
+                  <Badge variant="secondary">
+                    {items.filter(
+                      (i) =>
+                        i.language === selection.language &&
+                        i.subject === selection.subject &&
+                        i.grade === selection.grade &&
+                        i.exam === e
+                    ).length}
+                  </Badge>
                 </Button>
               ))}
             </CardContent>
           </Card>
         )}
 
-        {/* Sections */}
-        {selectedChapter && (
+        {/* Content items */}
+        {exam && examItems.length > 0 && (
           <Card className="shadow-lg border-2 border-primary/20">
             <CardHeader>
-              <CardTitle>{selectedChapter.chapter}</CardTitle>
+              <CardTitle>{exam}</CardTitle>
             </CardHeader>
             <CardContent className="grid gap-3">
-              {selectedChapter.sections.map((sec) => (
+              {examItems.map((item) => (
                 <Button
-                  key={sec.name}
+                  key={item.id}
                   variant="outline"
-                  onClick={() => handleSectionClick(sec)}
+                  onClick={() => handleItemClick(item)}
                   className="justify-start"
                 >
-                  {sec.type === 'youtube' ? (
+                  {item.type === 'youtube' ? (
                     <Video className="w-4 h-4 mr-2 text-red-600" />
-                  ) : sec.type === 'slides' ? (
+                  ) : item.type === 'slides' ? (
                     <Presentation className="w-4 h-4 mr-2 text-amber-600" />
-                  ) : sec.type === 'audio' || sec.type === 'mp3' ? (
+                  ) : item.type === 'audio' || item.type === 'mp3' ? (
                     <Music className="w-4 h-4 mr-2 text-purple-600" />
                   ) : (
                     <FileText className="w-4 h-4 mr-2 text-blue-600" />
                   )}
-                  {formatContentLabel(sec.name)}
+                  {formatContentLabel(item.year)}
+                  <span className="ml-auto flex items-center gap-2">
+                    <Badge variant="secondary">{item.type}</Badge>
+                    <ChevronRight className="w-4 h-4 text-muted-foreground" />
+                  </span>
                 </Button>
               ))}
             </CardContent>

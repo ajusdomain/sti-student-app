@@ -42,11 +42,11 @@ export const StudentProvider: React.FC<StudentProviderProps> = ({ children }) =>
     return stored
       ? JSON.parse(stored)
       : {
-          module: '',
-          class: '',
+          language: '',
           subject: '',
-          chapter: '',
-          section: '',
+          grade: '',
+          exam: '',
+          itemId: '',
         };
   });
 
@@ -86,11 +86,11 @@ export const StudentProvider: React.FC<StudentProviderProps> = ({ children }) =>
     setProfileState(null);
     setDataState(null);
     setSelection({
-      module: '',
-      class: '',
+      language: '',
       subject: '',
-      chapter: '',
-      section: '',
+      grade: '',
+      exam: '',
+      itemId: '',
     });
     localStorage.removeItem(STORAGE_KEYS.PROFILE);
     localStorage.removeItem(STORAGE_KEYS.DATA);

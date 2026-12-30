@@ -1,15 +1,12 @@
-export interface Section {
-  name: string;
-  type: 'youtube' | 'pdf' | 'slides' | 'audio' | 'mp3';
-  url: string;
-}
-
-export interface Chapter {
-  module: string;
-  class: string;
+export interface ContentItem {
+  id: string;
+  language: string;
   subject: string;
-  chapter: string;
-  sections: Section[];
+  grade: string;
+  exam: string;
+  year: string;
+  type: string;
+  url: string;
 }
 
 export interface StudentProfile {
@@ -19,18 +16,20 @@ export interface StudentProfile {
 }
 
 export interface StudentSelection {
-  module: string;
-  class: string;
+  language: string;
   subject: string;
-  chapter: string;
-  section: string;
+  grade: string;
+  exam: string;
+  itemId: string;
 }
 
 export interface StudentData {
-  modules: string[];
-  classes: string[];
-  subjects: string[];
-  chapters: Chapter[];
+  student?: {
+    id: string;
+    name?: string;
+    rollNo: string;
+  };
+  items: ContentItem[];
 }
 
 export interface StudentContextType {
